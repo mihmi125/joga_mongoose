@@ -7,6 +7,16 @@ class ArticleAdminRepository extends ArticleRepository {
     const article = await this.Article.create(data);
     return mapToEntity(article.toObject());
   };
+
+    update = async (id, data) => {
+    if (!mongoose.isObjectIdOrHexString(id)) return null;
+    const result = await this.Article.updateOne(
+      { _id: id },
+      { $set: data },
+      { runValidators: true }
+    );
+    return result.matchedCount ? this.findById(id) : null;
+  };
 }
 
 module.exports = ArticleAdminRepository;
