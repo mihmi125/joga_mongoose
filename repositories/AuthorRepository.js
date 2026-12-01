@@ -1,3 +1,6 @@
+const mongoose = require('mongoose');
+const mapToEntity = require('../utils/mapToEntity');
+
 class AuthorRepository {
   constructor(AuthorModel, ArticleModel) {
     this.Author = AuthorModel;
@@ -6,21 +9,20 @@ class AuthorRepository {
 
   findAll = async () => {
     const authors = await this.Author.find().lean();
-    return authors.map((author) => ({ ...author, id: author._id.toString() }));
+    return authors.map(mapToEntity);
   };
 
   findByIdWithArticles = async (id) => {
-    const author = await this.Author.findById(id).lean();
+    if (!mongoose.isObjectIdOrHexString(id)) return null;
+
+    const author = await this.Author.findById(id)
+      .populate('articles')
+      .lean();
     if (!author) return null;
 
-    const articles = await this.Article.find({ author_id: author._id })
-      .select('name')
-      .lean();
-
     return {
-      ...author,
-      id: author._id.toString(),
-      articles: articles.map((a) => ({ id: a._id.toString(), name: a.name }))
+      ...mapToEntity(author),
+      articles: author.articles.map(mapToEntity)
     };
   };
 }
