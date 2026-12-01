@@ -33,6 +33,15 @@ class ArticleAdminController extends ArticleController {
       next(error);
     }
   };
+
+    deleteArticle = async (req, res, next) => {
+    try {
+      await this.articleService.deleteArticle(req.params.id);
+      res.status(200).json({ message: "Artikkel edukalt kustutatud" });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 module.exports = ArticleAdminController;

@@ -38,22 +38,6 @@ class ArticleRepository {
     const article = await this.Article.create(articleData);
     return mapToEntity(article.toObject());
   };
-
-  update = async (id, articleData) => {
-    if (!isObjectId(id)) return null;
-    const result = await this.Article.updateOne(
-      { _id: id },
-      { $set: articleData },
-      { runValidators: true }
-    );
-    return result.matchedCount ? this.findById(id) : null;
-  };
-
-  delete = async (id) => {
-    if (!isObjectId(id)) return null;
-    const result = await this.Article.deleteOne({ _id: id });
-    return result.deletedCount ? true : null;
-  };
 }
 
 module.exports = ArticleRepository;

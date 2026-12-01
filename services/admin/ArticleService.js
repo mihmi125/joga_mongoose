@@ -27,6 +27,15 @@ class ArticleAdminService extends ArticleService {
     }
     return article;
     };
+
+    deleteArticle = async (id) => {
+    const deleted = await this.articleRepository.delete(id);
+    if (!deleted) {
+        const error = new Error("Kustutatavat artiklit ei leitud");
+        error.status = 404;
+        throw error;
+    }
+  };
 }
 
 module.exports = ArticleAdminService;

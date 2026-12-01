@@ -17,6 +17,12 @@ class ArticleAdminRepository extends ArticleRepository {
     );
     return result.matchedCount ? this.findById(id) : null;
   };
+
+    delete = async (id) => {
+    if (!mongoose.isObjectIdOrHexString(id)) return null;
+    const result = await this.Article.deleteOne({ _id: id });
+    return result.deletedCount ? true : null;
+  };
 }
 
 module.exports = ArticleAdminRepository;

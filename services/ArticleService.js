@@ -45,27 +45,6 @@ class ArticleService {
       author_id: author_id || null
     });
   };
-
-  updateArticle = async (id, articleData) => {
-    const existingArticle = await this.articleRepository.findById(id);
-    if (!existingArticle) {
-      const error = new Error("Muudetavat artiklit ei leitud");
-      error.status = 404;
-      throw error;
-    }
-
-    return await this.articleRepository.update(id, articleData);
-  };
-
-  deleteArticle = async (id) => {
-    const deleted = await this.articleRepository.delete(id);
-    if (!deleted) {
-      const error = new Error("Kustutatavat artiklit ei leitud");
-      error.status = 404;
-      throw error;
-    }
-    return true;
-  };
 }
 
 module.exports = ArticleService;
