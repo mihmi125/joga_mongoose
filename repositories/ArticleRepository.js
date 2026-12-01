@@ -1,4 +1,5 @@
 const isObjectId = (id) => /^[a-f\d]{24}$/i.test(id);
+const mapToEntity = require('../utils/mapToEntity');
 
 class ArticleRepository {
   constructor(ArticleModel, AuthorModel) {
@@ -10,25 +11,30 @@ class ArticleRepository {
 
   findAll = async () => {
     const articles = await this.Article.find().lean();
-    return articles.map(this.toArticle);
+    return articles.map(mapToEntity);
   };
 
   findBySlug = async (slug) => {
     const article = await this.Article.findOne({ slug })
       .populate({ path: 'author_id', select: 'name' })
       .lean();
-    return article ? this.toArticle(article) : null;
+    if (!article) return null;
+
+    return {
+      ...mapToEntity(article),
+      author_id: mapToEntity(article.author_id)
+    };
   };
 
   findById = async (id) => {
     if (!isObjectId(id)) return null;
     const article = await this.Article.findById(id).lean();
-    return article ? this.toArticle(article) : null;
+    return mapToEntity(article);
   };
 
   create = async (articleData) => {
     const article = await this.Article.create(articleData);
-    return this.toArticle(article.toObject());
+    return mapToEntity(article.toObject());
   };
 
   update = async (id, articleData) => {
