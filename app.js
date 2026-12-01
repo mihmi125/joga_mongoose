@@ -7,8 +7,11 @@ const ArticleRepository = require("./repositories/ArticleRepository");
 const ArticleService = require("./services/ArticleService");
 const ArticleController = require("./controllers/ArticleController");
 const ArticleRouter = require("./routes/ArticleRouter");
-const ArticleAdminController = require("./controllers/admin/ArticleAdminController");
-const ArticleAdminRouter = require("./routes/ArticleAdminRouter");
+
+const ArticleAdminRepository = require("./repositories/admin/ArticleRepository");
+const ArticleAdminService = require("./services/admin/ArticleService");
+const ArticleAdminController = require("./controllers/admin/ArticleController");
+const ArticleAdminRouter = require("./routes/admin/ArticleRouter");
 
 const AuthorRepository = require("./repositories/AuthorRepository");
 const AuthorService = require("./services/AuthorService");
@@ -45,7 +48,9 @@ class Application {
         const articleController = new ArticleController(articleService);
         const articleRouter = new ArticleRouter(articleController);
 
-        const articleAdminController = new ArticleAdminController(articleService);
+        const articleAdminRepository = new ArticleAdminRepository(Article, Author);
+        const articleAdminService = new ArticleAdminService(articleAdminRepository);
+        const articleAdminController = new ArticleAdminController(articleAdminService);
         const articleAdminRouter = new ArticleAdminRouter(articleAdminController);
 
         const authorRepository = new AuthorRepository(Author, Article);
@@ -59,7 +64,7 @@ class Application {
         const tagRouter = new TagRouter(tagController);
 
         this.app.use("/", articleRouter.getRouter());
-        this.app.use("/", articleAdminRouter.getRouter());
+        this.app.use("/admin", articleAdminRouter.getRouter());
         this.app.use("/", authorRouter.getRouter());
         this.app.use("/", tagRouter.getRouter());
 

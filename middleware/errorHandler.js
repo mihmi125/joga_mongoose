@@ -1,13 +1,20 @@
 const errorHandler = (err, req, res, next) => {
-  const status = err.status || 500;
-  const message = status === 500 ? "Serveri sisemine viga" : err.message;
+  let status = err.status || 500;
+  let message = err.message;
 
-  res.status(status).json({
-    error: {
-      message,
-      status
-    }
-  });
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    status = 400;
+  }
+  if (err.code === 11000) {
+    status = 409;
+    message = "Sellise slug väärtusega artikkel on juba olemas";
+  }
+  if (status === 500) {
+    console.error(err);
+    message = "Serveri sisemine viga";
+  }
+
+  res.status(status).json({ error: { message, status } });
 };
 
 module.exports = errorHandler;

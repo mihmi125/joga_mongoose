@@ -1,0 +1,17 @@
+const ArticleController = require('../ArticleController');
+
+class ArticleAdminController extends ArticleController {
+  createArticle = async (req, res, next) => {
+    try {
+      const { name, slug, image, body, author_id, tags } = req.body || {};
+      const article = await this.articleService.createArticle({
+        name, slug, image, body, author_id, tags
+      });
+      res.status(201).json({ message: "Artikkel edukalt loodud", article });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+module.exports = ArticleAdminController;
