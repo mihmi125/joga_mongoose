@@ -15,16 +15,9 @@ class ArticleRepository {
 
   findBySlug = async (slug) => {
     const article = await this.Article.findOne({ slug })
-      .populate({ path: 'author_id', model: this.Author, select: 'name' })
+      .populate({ path: 'author_id', select: 'name' })
       .lean();
-    if (!article) return null;
-
-    const { author_id: author, ...data } = article;
-    return {
-      ...this.toArticle(data),
-      author_id: author ? author._id.toString() : null,
-      author: author ? { id: author._id.toString(), name: author.name } : null
-    };
+    return article ? this.toArticle(article) : null;
   };
 
   findById = async (id) => {
