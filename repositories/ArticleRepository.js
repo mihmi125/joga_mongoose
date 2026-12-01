@@ -14,15 +14,17 @@ class ArticleRepository {
     return articles.map(mapToEntity);
   };
 
-  findBySlug = async (slug) => {
+    findBySlug = async (slug) => {
     const article = await this.Article.findOne({ slug })
       .populate({ path: 'author_id', select: 'name' })
+      .populate({ path: 'tags', select: 'name' })
       .lean();
     if (!article) return null;
 
     return {
       ...mapToEntity(article),
-      author_id: mapToEntity(article.author_id)
+      author_id: mapToEntity(article.author_id),
+      tags: (article.tags || []).map(mapToEntity)
     };
   };
 
