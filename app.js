@@ -15,6 +15,12 @@ const AuthorService = require("./services/AuthorService");
 const AuthorController = require("./controllers/AuthorController");
 const AuthorRouter = require("./routes/AuthorRouter");
 
+const Tag = require("./models/Tag");
+const TagRepository = require("./repositories/TagRepository");
+const TagService = require("./services/TagService");
+const TagController = require("./controllers/TagController");
+const TagRouter = require("./routes/TagRouter");
+
 const errorHandler = require("./middleware/errorHandler");
 
 class Application {
@@ -47,9 +53,15 @@ class Application {
         const authorController = new AuthorController(authorService);
         const authorRouter = new AuthorRouter(authorController);
 
+        const tagRepository = new TagRepository(Tag);
+        const tagService = new TagService(tagRepository);
+        const tagController = new TagController(tagService);
+        const tagRouter = new TagRouter(tagController);
+
         this.app.use("/", articleRouter.getRouter());
         this.app.use("/", articleAdminRouter.getRouter());
         this.app.use("/", authorRouter.getRouter());
+        this.app.use("/", tagRouter.getRouter());
 
         // Keskne veahaldus (peab olema viimane)
         this.app.use(errorHandler);
